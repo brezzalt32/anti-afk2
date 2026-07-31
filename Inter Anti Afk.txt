@@ -1,0 +1,167 @@
+local vu = game:GetService("VirtualUser")
+local uis = game:GetService("UserInputService")
+local plr = game:GetService("Players").LocalPlayer
+local pg = plr:WaitForChild("PlayerGui")
+
+local on = true
+local mini = false
+local count = 0
+
+local g = Instance.new("ScreenGui")
+g.Name = "aafk"
+g.ResetOnSpawn = false
+g.Parent = pg
+
+local f = Instance.new("Frame", g)
+f.Size = UDim2.new(0, 190, 0, 100)
+f.Position = UDim2.new(0, 20, 0.5, -50)
+f.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+f.BorderSizePixel = 0
+f.Active = true
+f.Draggable = true
+Instance.new("UICorner", f).CornerRadius = UDim.new(0, 8)
+
+local s = Instance.new("UIStroke", f)
+s.Color = Color3.fromRGB(80, 200, 120)
+s.Thickness = 1.5
+s.Transparency = 0.3
+
+local t = Instance.new("TextLabel", f)
+t.Size = UDim2.new(1, -30, 0, 24)
+t.Position = UDim2.new(0, 8, 0, 0)
+t.BackgroundTransparency = 1
+t.Text = "anti afk"
+t.TextColor3 = Color3.fromRGB(230, 230, 230)
+t.Font = Enum.Font.GothamBold
+t.TextSize = 14
+t.TextXAlignment = Enum.TextXAlignment.Left
+
+local mb = Instance.new("TextButton", f)
+mb.Size = UDim2.new(0, 22, 0, 22)
+mb.Position = UDim2.new(1, -26, 0, 2)
+mb.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+mb.Text = "-"
+mb.TextColor3 = Color3.fromRGB(230, 230, 230)
+mb.Font = Enum.Font.GothamBold
+mb.TextSize = 14
+Instance.new("UICorner", mb).CornerRadius = UDim.new(0, 6)
+
+local st = Instance.new("TextLabel", f)
+st.Size = UDim2.new(1, 0, 0, 18)
+st.Position = UDim2.new(0, 0, 0, 28)
+st.BackgroundTransparency = 1
+st.Text = "on"
+st.TextColor3 = Color3.fromRGB(120, 220, 140)
+st.Font = Enum.Font.Gotham
+st.TextSize = 12
+
+local ic = Instance.new("TextLabel", f)
+ic.Size = UDim2.new(1, 0, 0, 16)
+ic.Position = UDim2.new(0, 0, 0, 46)
+ic.BackgroundTransparency = 1
+ic.Text = "0"
+ic.TextColor3 = Color3.fromRGB(160, 160, 170)
+ic.Font = Enum.Font.Gotham
+ic.TextSize = 11
+
+local h = Instance.new("TextLabel", f)
+h.Size = UDim2.new(1, 0, 0, 14)
+h.Position = UDim2.new(0, 0, 0, 62)
+h.BackgroundTransparency = 1
+h.Text = "rshift"
+h.TextColor3 = Color3.fromRGB(120, 120, 130)
+h.Font = Enum.Font.Gotham
+h.TextSize = 10
+
+local b = Instance.new("TextButton", f)
+b.Size = UDim2.new(1, -20, 0, 22)
+b.Position = UDim2.new(0, 10, 1, -28)
+b.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+b.Text = "toggle"
+b.TextColor3 = Color3.fromRGB(230, 230, 230)
+b.Font = Enum.Font.GothamSemibold
+b.TextSize = 12
+Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+
+local d = Instance.new("Frame", g)
+d.Size = UDim2.new(0, 16, 0, 16)
+d.Position = UDim2.new(0, 20, 0.5, -8)
+d.BackgroundColor3 = Color3.fromRGB(80, 200, 120)
+d.Visible = false
+d.Active = true
+d.Draggable = true
+Instance.new("UICorner", d).CornerRadius = UDim.new(1, 0)
+
+local db = Instance.new("TextButton", d)
+db.Size = UDim2.new(1, 0, 1, 0)
+db.BackgroundTransparency = 1
+db.Text = ""
+
+local function j()
+	return Vector2.new(math.random(-3, 3), math.random(-3, 3))
+end
+
+local acts = {
+	function()
+		vu:CaptureController()
+		vu:ClickButton2(j())
+		return "c"
+	end,
+	function()
+		vu:CaptureController()
+		vu:MoveMouse(Vector2.new(math.random(100, 900), math.random(100, 500)))
+		return "m"
+	end,
+	function()
+		vu:CaptureController()
+		vu:Button1Down(j())
+		task.wait(0.05)
+		vu:Button1Up(j())
+		return "t"
+	end,
+}
+
+plr.Idled:Connect(function()
+	if not on then return end
+	local a = acts[math.random(1, #acts)]
+	local r = a()
+	count = count + 1
+	st.Text = "on " .. r
+	ic.Text = tostring(count)
+end)
+
+local function set(v)
+	on = v
+	if on then
+		st.Text = "on"
+		st.TextColor3 = Color3.fromRGB(120, 220, 140)
+		s.Color = Color3.fromRGB(80, 200, 120)
+		d.BackgroundColor3 = Color3.fromRGB(80, 200, 120)
+	else
+		st.Text = "off"
+		st.TextColor3 = Color3.fromRGB(220, 120, 120)
+		s.Color = Color3.fromRGB(200, 80, 80)
+		d.BackgroundColor3 = Color3.fromRGB(200, 80, 80)
+	end
+end
+
+b.MouseButton1Click:Connect(function() set(not on) end)
+
+uis.InputBegan:Connect(function(i, p)
+	if p then return end
+	if i.KeyCode == Enum.KeyCode.RightShift then set(not on) end
+end)
+
+mb.MouseButton1Click:Connect(function()
+	mini = true
+	d.Position = f.Position
+	f.Visible = false
+	d.Visible = true
+end)
+
+db.MouseButton1Click:Connect(function()
+	mini = false
+	f.Position = d.Position
+	d.Visible = false
+	f.Visible = true
+end)
